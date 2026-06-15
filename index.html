@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CraneCheck — Site Inspection Form</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --yellow: #F5A623;
+    --yellow-dark: #D4891A;
+    --black: #0D0D0D;
+    --gray-900: #1A1A1A;
+    --gray-800: #2C2C2C;
+    --gray-600: #555555;
+    --gray-400: #888888;
+    --gray-200: #E0E0E0;
+    --gray-100: #F5F5F5;
+    --white: #FFFFFF;
+    --danger: #E53E3E;
+    --success: #2F855A;
+    --radius: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--gray-100);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--black);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--yellow);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: var(--gray-800);
+    color: var(--yellow);
+    border: 1px solid var(--gray-600);
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* FORM HEADER */
+  .form-header {
+    background: var(--black);
+    color: var(--white);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--yellow);
+  }
+
+  .form-header-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .form-header p {
+    font-size: 13px;
+    color: var(--gray-400);
+    line-height: 1.5;
+  }
+
+  .form-meta {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gray-400);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .meta-chip span { color: var(--white); }
+
+  /* SECTION */
+  .form-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .section-title {
+    background: var(--gray-100);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 12px 24px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+
+  .section-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* FIELDS */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-900);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .required-star { color: var(--yellow); font-size: 14px; }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--black);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+    outline: none;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.15);
+  }
+
+  .field input.error,
+  .field select.error,
+  .field textarea.error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(229,62,62,0.1);
+  }
+
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  .field-hint { font-size: 11px; color: var(--gray-400); }
+  .field-error { font-size: 11px; color: var(--danger); display: none; font-weight: 500; }
+  .field-error.visible { display: block; }
+
+  /* TWO COLUMN */
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 0; }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-item input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--yellow);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-item-label {
+    font-size: 13px;
+    color: var(--gray-900);
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .check-item-label small {
+    display: block;
+    color: var(--gray-400);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .check-item input:checked + .check-item-label { color: var(--success); }
+
+  /* RISK SELECTOR */
+  .risk-options { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .risk-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .risk-btn:hover { border-color: var(--gray-400); }
+  .risk-btn.active-low { border-color: #2F855A; background: #F0FFF4; color: #2F855A; }
+  .risk-btn.active-medium { border-color: #C05621; background: #FFFAF0; color: #C05621; }
+  .risk-btn.active-high { border-color: var(--danger); background: #FFF5F5; color: var(--danger); }
+
+  /* SIGNATURE */
+  .sig-canvas-wrap {
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    background: var(--gray-100);
+    position: relative;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 120px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .sig-hint {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    color: var(--gray-400);
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .sig-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+  .sig-clear {
+    font-size: 11px;
+    color: var(--gray-400);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+
+  .sig-clear:hover { background: var(--gray-100); color: var(--black); }
+
+  /* SUBMIT */
+  .submit-bar {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .submit-info { font-size: 12px; color: var(--gray-400); line-height: 1.5; }
+  .submit-info strong { color: var(--black); display: block; font-size: 13px; margin-bottom: 2px; }
+
+  .btn-submit {
+    background: var(--yellow);
+    color: var(--black);
+    border: none;
+    padding: 12px 28px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn-submit:hover { background: var(--yellow-dark); }
+  .btn-submit:active { transform: scale(0.98); }
+
+  /* OUTPUT */
+  .output-panel {
+    display: none;
+    background: var(--black);
+    border-radius: var(--radius);
+    margin-top: 24px;
+    overflow: hidden;
+  }
+
+  .output-panel.visible { display: block; }
+
+  .output-header {
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--gray-800);
+  }
+
+  .output-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--yellow);
+    letter-spacing: 1px;
+  }
+
+  .copy-btn {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--gray-800);
+    color: var(--gray-400);
+    border: 1px solid var(--gray-600);
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--white); border-color: var(--yellow); }
+
+  .output-body {
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #A8D8A8;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  /* SUCCESS */
+  .success-banner {
+    display: none;
+    background: #F0FFF4;
+    border: 1.5px solid #9AE6B4;
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    margin-bottom: 16px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--success);
+    font-weight: 500;
+  }
+
+  .success-banner.visible { display: flex; }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--gray-200);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--yellow);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏗</div>
+    CraneCheck
+  </div>
+  <span class="badge">JSON-DRIVEN FORMS</span>
+</header>
+
+<div class="container">
+
+  <div class="success-banner" id="successBanner">
+    ✅ Inspection submitted successfully. JSON output generated below.
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="form-header">
+    <div class="form-header-eyebrow">Pre-Operation Safety Protocol</div>
+    <h1>Job Site Inspection Report</h1>
+    <p>Complete all sections before crane operation begins. Required fields are marked with ★</p>
+    <div class="form-meta">
+      <div class="meta-chip">Form ID: <span>INSP-2024</span></div>
+      <div class="meta-chip">Version: <span>2.1</span></div>
+      <div class="meta-chip">Regulation: <span>OSHA 1926.1412</span></div>
+    </div>
+  </div>
+
+  <form id="inspectionForm" novalidate>
+
+    <!-- SECTION 1: SITE INFO -->
+    <div class="form-section">
+      <div class="section-title"><span class="dot"></span>Site Information</div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Job Site Name <span class="required-star">★</span></label>
+            <input type="text" id="site_name" placeholder="e.g. Riverside Tower Block C" data-required="true"/>
+            <span class="field-error" id="err_site_name">Site name is required</span>
+          </div>
+          <div class="field">
+            <label>Inspection Date <span class="required-star">★</span></label>
+            <input type="date" id="inspection_date" data-required="true"/>
+            <span class="field-error" id="err_inspection_date">Date is required</span>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Inspector Name <span class="required-star">★</span></label>
+            <input type="text" id="inspector_name" placeholder="Full name" data-required="true"/>
+            <span class="field-error" id="err_inspector_name">Inspector name is required</span>
+          </div>
+          <div class="field">
+            <label>Inspector ID / Badge</label>
+            <input type="text" id="inspector_id" placeholder="e.g. EMP-4821"/>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Equipment ID <span class="required-star">★</span></label>
+            <input type="text" id="equipment_id" placeholder="e.g. CRN-2041-B" data-required="true"/>
+            <span class="field-error" id="err_equipment_id">Equipment ID is required</span>
+          </div>
+          <div class="field">
+            <label>Equipment Type <span class="required-star">★</span></label>
+            <select id="equipment_type" data-required="true">
+              <option value="">Select type...</option>
+              <option>Mobile Crane</option>
+              <option>Tower Crane</option>
+              <option>Overhead Crane</option>
+              <option>Crawler Crane</option>
+              <option>Rough Terrain Crane</option>
+            </select>
+            <span class="field-error" id="err_equipment_type">Equipment type is required</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Site Address</label>
+          <input type="text" id="site_address" placeholder="Street address, City, State"/>
+        </div>
+        <div class="field">
+          <label>Weather Conditions <span class="required-star">★</span></label>
+          <select id="weather" data-required="true">
+            <option value="">Select conditions...</option>
+            <option>Clear — No restrictions</option>
+            <option>Cloudy — No restrictions</option>
+            <option>Light Rain — Monitor wind</option>
+            <option>Heavy Rain — Suspend operations</option>
+            <option>High Wind (&gt;30mph) — Suspend operations</option>
+            <option>Fog — Reduced visibility</option>
+          </select>
+          <span class="field-error" id="err_weather">Weather conditions required</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: SAFETY CHECKLIST -->
+    <div class="form-section">
+      <div class="section-title"><span class="dot"></span>Pre-Operation Safety Checklist</div>
+      <div class="section-body">
+        <div class="field-hint" style="margin-bottom:4px;">Check each item that has been verified. All items should be checked before proceeding.</div>
+        <div class="checklist" id="checklistContainer"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: HAZARD RISK -->
+    <div class="form-section">
+      <div class="section-title"><span class="dot"></span>Hazard Assessment</div>
+      <div class="section-body">
+        <div class="field">
+          <label>Overall Site Risk Level <span class="required-star">★</span></label>
+          <div class="risk-options">
+            <button type="button" class="risk-btn" data-risk="Low">🟢 Low</button>
+            <button type="button" class="risk-btn" data-risk="Medium">🟡 Medium</button>
+            <button type="button" class="risk-btn" data-risk="High">🔴 High</button>
+          </div>
+          <input type="hidden" id="risk_level" data-required="true"/>
+          <span class="field-error" id="err_risk_level">Please select a risk level</span>
+        </div>
+        <div class="field">
+          <label>Identified Hazards</label>
+          <textarea id="hazard_notes" placeholder="Describe any hazards, overhead obstructions, ground conditions, nearby utilities, etc."></textarea>
+          <span class="field-hint">Be specific — include location and mitigation plan if applicable</span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Ground Load Capacity (tons)</label>
+            <input type="number" id="ground_capacity" placeholder="e.g. 50" min="0"/>
+          </div>
+          <div class="field">
+            <label>Max Lift Capacity Today (tons)</label>
+            <input type="number" id="max_lift" placeholder="e.g. 40" min="0"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: SIGNATURE -->
+    <div class="form-section">
+      <div class="section-title"><span class="dot"></span>Inspector Certification</div>
+      <div class="section-body">
+        <div class="field">
+          <label>Digital Signature <span class="required-star">★</span></label>
+          <div class="sig-canvas-wrap">
+            <canvas id="sigCanvas" width="800" height="120"></canvas>
+            <div class="sig-hint" id="sigHint">Sign here</div>
+          </div>
+          <div class="sig-actions">
+            <button type="button" class="sig-clear" onclick="clearSignature()">Clear signature</button>
+          </div>
+          <input type="hidden" id="signature_data" data-required="true"/>
+          <span class="field-error" id="err_signature_data">Signature is required</span>
+        </div>
+        <div class="field">
+          <label>Additional Notes</label>
+          <textarea id="additional_notes" placeholder="Any other observations or comments..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <div class="submit-info">
+        <strong>Ready to submit?</strong>
+        All required fields (★) must be completed. Submission generates a JSON record.
+      </div>
+      <button type="submit" class="btn-submit">Submit Inspection →</button>
+    </div>
+
+  </form>
+
+  <div class="output-panel" id="outputPanel">
+    <div class="output-header">
+      <span class="output-title">// INSPECTION_RECORD.JSON</span>
+      <button class="copy-btn" onclick="copyJSON()">Copy JSON</button>
+    </div>
+    <div class="output-body" id="outputBody"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── FORM SCHEMA (JSON-driven) ───────────────────────────────────────────────
+const FORM_SCHEMA = {
+  id: "INSP-2024",
+  title: "Job Site Inspection Report",
+  version: "2.1",
+  regulation: "OSHA 1926.1412",
+  checklist: [
+    { id: "c1", label: "Crane structural integrity verified", hint: "Visual check of boom, jib, and main frame" },
+    { id: "c2", label: "Wire ropes and rigging inspected", hint: "Check for kinks, fraying, or corrosion" },
+    { id: "c3", label: "Load charts posted and legible", hint: "Must be accessible to operator at all times" },
+    { id: "c4", label: "Outriggers fully extended and pads placed", hint: "All four outriggers on rated mats" },
+    { id: "c5", label: "Swing radius barricaded", hint: "Minimum 6ft exclusion zone established" },
+    { id: "c6", label: "Power lines identified and distances confirmed", hint: "OSHA minimum 10ft clearance required" },
+    { id: "c7", label: "Two-way radio communication tested", hint: "Operator and signal person confirmed" },
+    { id: "c8", label: "Fire extinguisher accessible in cab", hint: "Check charge indicator — must be full" },
+    { id: "c9", label: "Operator certification verified", hint: "NCCCO or equivalent on file" },
+    { id: "c10", label: "Pre-shift fluid levels checked", hint: "Oil, hydraulic fluid, coolant, fuel" }
+  ]
+};
+
+// ─── RENDER CHECKLIST FROM JSON ──────────────────────────────────────────────
+const checklistEl = document.getElementById('checklistContainer');
+FORM_SCHEMA.checklist.forEach(item => {
+  checklistEl.innerHTML += `
+    <label class="check-item">
+      <input type="checkbox" id="${item.id}" value="${item.id}"/>
+      <div class="check-item-label">
+        ${item.label}
+        <small>${item.hint}</small>
+      </div>
+    </label>`;
+});
+
+// ─── PROGRESS BAR ────────────────────────────────────────────────────────────
+const requiredFields = ['site_name','inspection_date','inspector_name','equipment_id','equipment_type','weather','risk_level','signature_data'];
+
+function updateProgress() {
+  const filled = requiredFields.filter(id => {
+    const el = document.getElementById(id);
+    return el && el.value.trim() !== '';
+  }).length;
+  document.getElementById('progressBar').style.width = (filled / requiredFields.length * 100) + '%';
+}
+
+document.querySelectorAll('input, select, textarea').forEach(el => {
+  el.addEventListener('input', updateProgress);
+  el.addEventListener('change', updateProgress);
+});
+
+// ─── SET TODAY'S DATE ────────────────────────────────────────────────────────
+document.getElementById('inspection_date').value = new Date().toISOString().split('T')[0];
+updateProgress();
+
+// ─── RISK BUTTONS ────────────────────────────────────────────────────────────
+document.querySelectorAll('.risk-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.risk-btn').forEach(b => b.className = 'risk-btn');
+    const risk = btn.dataset.risk;
+    btn.classList.add('active-' + risk.toLowerCase());
+    document.getElementById('risk_level').value = risk;
+    updateProgress();
+  });
+});
+
+// ─── SIGNATURE CANVAS ────────────────────────────────────────────────────────
+const canvas = document.getElementById('sigCanvas');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+let hasSig = false;
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / r.width;
+  const scaleY = canvas.height / r.height;
+  if (e.touches) {
+    return { x: (e.touches[0].clientX - r.left) * scaleX, y: (e.touches[0].clientY - r.top) * scaleY };
+  }
+  return { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+}
+
+ctx.strokeStyle = '#1A1A1A';
+ctx.lineWidth = 2;
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+
+canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById('sigHint').style.opacity = '0'; document.getElementById('signature_data').value = 'signed'; updateProgress(); });
+canvas.addEventListener('mouseup', () => drawing = false);
+canvas.addEventListener('mouseleave', () => drawing = false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById('sigHint').style.opacity = '0'; document.getElementById('signature_data').value = 'signed'; updateProgress(); });
+canvas.addEventListener('touchend', () => drawing = false);
+
+function clearSignature() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  hasSig = false;
+  document.getElementById('sigHint').style.opacity = '1';
+  document.getElementById('signature_data').value = '';
+  updateProgress();
+}
+
+// ─── FORM VALIDATION & SUBMIT ─────────────────────────────────────────────────
+document.getElementById('inspectionForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  let valid = true;
+
+  requiredFields.forEach(id => {
+    const el = document.getElementById(id);
+    const err = document.getElementById('err_' + id);
+    if (!el.value.trim()) {
+      valid = false;
+      el.classList.add('error');
+      if (err) err.classList.add('visible');
+    } else {
+      el.classList.remove('error');
+      if (err) err.classList.remove('visible');
+    }
+  });
+
+  if (!valid) {
+    document.querySelector('.error, .field-error.visible')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Build JSON output from schema + values
+  const checkedItems = FORM_SCHEMA.checklist
+    .filter(item => document.getElementById(item.id)?.checked)
+    .map(item => item.label);
+
+  const uncheckedItems = FORM_SCHEMA.checklist
+    .filter(item => !document.getElementById(item.id)?.checked)
+    .map(item => item.label);
+
+  const record = {
+    form_schema: {
+      id: FORM_SCHEMA.id,
+      version: FORM_SCHEMA.version,
+      regulation: FORM_SCHEMA.regulation
+    },
+    submission: {
+      timestamp: new Date().toISOString(),
+      status: "SUBMITTED"
+    },
+    site_information: {
+      site_name: document.getElementById('site_name').value,
+      site_address: document.getElementById('site_address').value || null,
+      inspection_date: document.getElementById('inspection_date').value,
+      weather_conditions: document.getElementById('weather').value
+    },
+    inspector: {
+      name: document.getElementById('inspector_name').value,
+      badge_id: document.getElementById('inspector_id').value || null,
+      signature_captured: true
+    },
+    equipment: {
+      equipment_id: document.getElementById('equipment_id').value,
+      equipment_type: document.getElementById('equipment_type').value
+    },
+    safety_checklist: {
+      total_items: FORM_SCHEMA.checklist.length,
+      completed: checkedItems.length,
+      completion_rate: Math.round(checkedItems.length / FORM_SCHEMA.checklist.length * 100) + "%",
+      verified_items: checkedItems,
+      unverified_items: uncheckedItems
+    },
+    hazard_assessment: {
+      risk_level: document.getElementById('risk_level').value,
+      ground_load_capacity_tons: document.getElementById('ground_capacity').value || null,
+      max_lift_capacity_tons: document.getElementById('max_lift').value || null,
+      hazard_notes: document.getElementById('hazard_notes').value || null
+    },
+    additional_notes: document.getElementById('additional_notes').value || null
+  };
+
+  document.getElementById('outputBody').textContent = JSON.stringify(record, null, 2);
+  document.getElementById('outputPanel').classList.add('visible');
+  document.getElementById('successBanner').classList.add('visible');
+  document.getElementById('outputPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function copyJSON() {
+  const text = document.getElementById('outputBody').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy JSON', 2000);
+  });
+}
+</script>
+</body>
+</html>
